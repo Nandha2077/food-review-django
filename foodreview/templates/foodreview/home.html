@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>BatchBites | Home</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+  /* ===== THEME BASE ===== */
+  :root{
+    --bg: #f8f9fa;
+    --card-bg: rgba(255,255,255,0.95);
+    --muted: #6b7280;
+    --accent1: #3a8dff;
+    --accent2: #1b6fe0;
+    --nav-bg: rgba(17,17,17,0.95);
+    --glass-border: rgba(255,255,255,0.06);
+    --shadow: 0 12px 30px rgba(15,23,42,0.08);
+    --card-radius: 16px;
+    --text: #0b1220;
+  }
+  [data-theme="dark"] {
+    --bg: #08101a;
+    --card-bg: rgba(12,18,24,0.75);
+    --muted: #9aa5b1;
+    --text: #e6eef6;
+    --nav-bg: rgba(0,0,0,0.6);
+    --glass-border: rgba(255,255,255,0.04);
+    --shadow: 0 18px 40px rgba(0,0,0,0.6);
+  }
+
+  html,body{
+    height:100%;
+    background: linear-gradient(135deg,var(--bg), #ffffff);
+    font-family: 'Poppins', sans-serif;
+    color:var(--text);
+    margin:0;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    -webkit-tap-highlight-color: transparent;
+    scroll-behavior:smooth;
+  }
+
+  /* ===== LOADING OVERLAY ===== */
+  #loadingOverlay {
+    position:fixed; inset:0; display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(180deg, rgba(0,0,0,0.06), rgba(0,0,0,0.02));
+    z-index:9999; transition:opacity .45s ease, visibility .45s;
+  }
+  #loadingOverlay.hidden { opacity:0; visibility:hidden; pointer-events:none; }
+  .spinner {
+    width:72px; height:72px; border-radius:50%;
+    border:8px solid rgba(0,0,0,0.08); border-top-color:var(--accent1);
+    animation:spin 1s linear infinite;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+  }
+  @keyframes spin { to { transform:rotate(360deg); } }
+
+  /* ===== NAVBAR (glass) ===== */
+  .navbar {
+    background: var(--nav-bg) !important;
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--glass-border);
+    box-shadow: var(--shadow);
+  }
+  .navbar-brand { font-size: 26px; font-weight: 700; color: #fff !important; letter-spacing:0.2px; }
+  .nav-icon { width:36px;height:36px;border-radius:8px;object-fit:cover; }
+
+  /* dropdown menu styling */
+  .dropdown-menu {
+    background: #ffffff !important;
+    color: #000 !important;
+    border-radius: 10px;
+    border: 1px solid #e5e7eb;
+    padding: 8px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+  }
+  [data-theme="dark"] .dropdown-menu{
+    background:#0b1220 !important; border:1px solid rgba(255,255,255,0.06);
+  }
+  .dropdown-item { color:inherit !important; padding:8px 12px; border-radius:6px; }
+  .dropdown-item:hover { background: rgba(58,141,255,0.08) !important; color:var(--accent2) !important; }
+
+  /* search input in navbar */
+  .nav-search {
+    min-width:220px; max-width:420px; width:36vw;
+    background: rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.04);
+    color:var(--text); border-radius:12px; padding:6px 12px; display:flex; align-items:center; gap:8px;
+  }
+  .nav-search input {
+    background: transparent; border: none; outline:none; color:inherit; width:100%;
+  }
+  [data-theme="dark"] .nav-search { background: rgba(255,255,255,0.03); color:var(--text); }
+
+  /* dark-mode toggle */
+  .theme-toggle { display:inline-flex; align-items:center; gap:8px; }
+  .toggle-btn {
+    width:44px;height:26px;border-radius:20px;background:linear-gradient(90deg,var(--accent1),var(--accent2));
+    border:none;position:relative;cursor:pointer;
+    box-shadow:0 6px 18px rgba(0,0,0,0.15);
+  }
+  .toggle-knob { width:20px;height:20px;border-radius:50%;background:#fff;position:absolute;top:3px;left:3px;transition:all .25s; }
+  [data-theme="dark"] .toggle-knob{ left:21px; background:#0b1220; }
+
+  /* ===== HERO ===== */
+  .hero {
+    margin:22px auto;
+    padding:48px 22px;
+    border-radius:20px;
+    position:relative;
+    overflow:hidden;
+    box-shadow:0 18px 40px rgba(2,6,23,0.06);
+    background: linear-gradient(135deg, #ffffff 0%, #e9fbff 100%);
+    border: 1px solid rgba(0,0,0,0.03);
+  }
+  [data-theme="dark"] .hero{
+    background: linear-gradient(135deg, rgba(255,255,255,0.02), rgba(10,20,30,0.3));
+    border:1px solid rgba(255,255,255,0.02);
+  }
+
+  .hero .animated-heading {
+    font-size:34px;
+    font-weight:700;
+    line-height:1.05;
+    display:inline-block;
+    border-right:3px solid rgba(0,0,0,0.85);
+    padding-right:6px;
+    white-space:nowrap;
+    overflow:hidden;
+  }
+  [data-theme="dark"] .hero .animated-heading { border-right-color: rgba(255,255,255,0.75); }
+
+  .hero p { margin-top:12px; color:var(--muted); font-size:16px; }
+
+  .hero-cta { margin-top:16px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+
+  /* floating shapes */
+  .hero::before, .hero::after {
+    content:""; position:absolute; border-radius:50%; z-index:0; filter: blur(6px); opacity:0.85;
+  }
+  .hero::before{ width:220px;height:220px; left:-60px; top:-60px; background: linear-gradient(135deg, rgba(58,141,255,0.12), rgba(27,111,224,0.08)); animation:floaty 6s ease-in-out infinite; }
+  .hero::after{ width:240px;height:240px; right:-60px; bottom:-60px; background: radial-gradient(circle at 30% 30%, rgba(58,141,255,0.10), transparent 30%); animation:floaty 7s ease-in-out infinite reverse; }
+  @keyframes floaty { 0%{ transform:translateY(0);}50%{ transform:translateY(10px);}100%{ transform:translateY(0);} }
+
+  /* ===== FILTER BAR ===== */
+  .filter-bar{ display:flex; gap:10px; flex-wrap:wrap; margin:18px 0; align-items:center; }
+  .filter-btn{
+    background:transparent;border:1px solid rgba(0,0,0,0.07); padding:8px 14px; border-radius:12px; cursor:pointer; font-weight:600; color:var(--muted);
+    transition:all .18s;
+  }
+  .filter-btn.active{
+    background:linear-gradient(90deg,var(--accent1),var(--accent2));
+    color:#fff; border-color:transparent; box-shadow:0 8px 20px rgba(27,111,224,0.12);
+  }
+  [data-theme="dark"] .filter-btn{ border:1px solid rgba(255,255,255,0.06); color:var(--muted); background:transparent; }
+  [data-theme="dark"] .filter-btn.active{ box-shadow:0 8px 30px rgba(0,0,0,0.45); }
+
+  /* ===== GRID & CARD ===== */
+  .card-grid{ margin-top:12px; display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:18px; }
+  .card {
+    border-radius:var(--card-radius); overflow:hidden; background:var(--card-bg); border:1px solid rgba(0,0,0,0.04);
+    transition: transform .32s cubic-bezier(.22,.9,.16,1), box-shadow .32s, border-color .25s;
+    box-shadow:0 8px 30px rgba(2,6,23,0.05);
+    display:flex; flex-direction:column;
+  }
+  /* advanced hover: elevate, scale, subtle neon glow */
+  .card:hover{
+    transform:translateY(-10px) scale(1.02);
+    box-shadow:0 36px 80px rgba(2,6,23,0.18);
+    border-color: rgba(58,141,255,0.12);
+  }
+
+  /* image wrapper & skeleton */
+  .img-wrap{ position:relative; width:100%; height:220px; overflow:hidden; background:#e9eef6; }
+  .img-wrap img{ width:100%; height:100%; object-fit:cover; display:block; transition:transform .45s ease, filter .28s ease; }
+  .img-skeleton{
+    position:absolute; inset:0; background:linear-gradient(90deg,#eee,#f6f6f6,#eee);
+    background-size:200% 100%; animation:shimmer 1.2s linear infinite; display:flex; align-items:center; justify-content:center;
+  }
+  @keyframes shimmer{ 0%{ background-position:200% 0 } 100%{ background-position:-200% 0 } }
+  .img-loaded + .img-skeleton{ opacity:0; pointer-events:none; visibility:hidden; transform:translateY(-6px); transition:all .3s; }
+
+  .card-body{ padding:14px; display:flex; flex-direction:column; gap:8px; flex:1; }
+  .card-title{ font-weight:700; font-size:16px; margin:0; color:var(--text); }
+  .card-meta{ color:var(--muted); font-size:13px; display:flex; gap:10px; align-items:center; }
+
+  .rating{
+    display:inline-flex; align-items:center; gap:6px; font-weight:700; color:var(--accent2);
+    background:linear-gradient(90deg, rgba(58,141,255,0.08), rgba(27,111,224,0.06));
+    padding:6px 8px; border-radius:10px;
+  }
+
+  /* RESPONSIVE SWIPE (mobile) */
+  .swipe-row{
+    display:flex; gap:14px; overflow-x:auto; padding-bottom:8px; scrollbar-width:none; -ms-overflow-style:none;
+  }
+  .swipe-row::-webkit-scrollbar{ display:none; }
+  .swipe-card{ min-width:240px; flex:0 0 240px; }
+
+  /* VIEW MORE */
+  .view-more-btn{
+    display:block; margin:22px auto 40px; padding:10px 18px; border-radius:12px; font-weight:700; cursor:pointer;
+    background:linear-gradient(90deg,var(--accent1),var(--accent2)); color:#fff; border:none; box-shadow:0 8px 26px rgba(27,111,224,0.12);
+  }
+
+  /* reveal animation */
+  .reveal{ opacity:0; transform:translateY(14px); transition: all .6s cubic-bezier(.2,.9,.18,1); }
+  .reveal.visible{ opacity:1; transform:translateY(0); }
+
+  /* back to top */
+  #backToTop {
+    position:fixed; right:20px; bottom:22px; z-index:999; width:48px; height:48px;
+    border-radius:12px; background:linear-gradient(90deg,var(--accent1),var(--accent2));
+    box-shadow:0 12px 26px rgba(0,0,0,0.2); display:flex; align-items:center; justify-content:center;
+    color:#fff; font-weight:700; cursor:pointer; border:none; transition:transform .18s;
+  }
+  #backToTop:hover{ transform:translateY(-4px); }
+
+  /* small screens tweaks */
+  @media (max-width:768px){
+    .hero{ padding:36px 16px; border-radius:14px; }
+    .hero .animated-heading{ font-size:24px; border-right:2px solid rgba(0,0,0,0.85); }
+    .img-wrap{ height:170px; }
+    .card-grid{ gap:12px; }
+    .section-title{ font-size:20px; }
+    .nav-search { min-width:140px; width:36vw; }
+  }
+
+</style>
+</head>
+<body>
+
+<!-- LOADING OVERLAY -->
+<div id="loadingOverlay" aria-hidden="true">
+  <div class="spinner" role="status" aria-label="Loading"></div>
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg">
+  <div class="container">
+    <div class="d-flex align-items-center">
+      <div class="dropdown me-3">
+        <span class="dropdown-toggle" id="optionsMenu" data-bs-toggle="dropdown" style="font-size:22px; cursor:pointer; color:#fff;" aria-haspopup="true" aria-expanded="false">☰</span>
+        <ul class="dropdown-menu" aria-labelledby="optionsMenu">
+          <li><a class="dropdown-item" href="{% url 'pg_list' %}">All PG Listings</a></li>
+          <li><a class="dropdown-item" href="{% url 'restaurant_list' %}">All Restaurant Listings</a></li>
+        </ul>
+      </div>
+
+      <a class="navbar-brand ms-1" href="/">BatchBites</a>
+    </div>
+
+    <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+      <div class="d-flex align-items-center gap-2">
+
+        <!-- NAV SEARCH -->
+        <div class="nav-search me-2" role="search" aria-label="Search PGs and restaurants">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <input id="globalSearch" type="search" placeholder="Search PGs, restaurants..." aria-label="Search">
+          <button id="clearSearch" style="background:transparent;border:none;color:var(--muted);cursor:pointer;font-weight:600;display:none">✕</button>
+        </div>
+
+        {% if user.is_authenticated %}
+          <a href="{% url 'user_profile' %}" class="me-2" aria-label="Profile">
+            <img src="https://cdn-icons-png.flaticon.com/512/847/847969.png" alt="profile" class="nav-icon">
+          </a>
+          <a class="btn btn-danger btn-sm nav-link text-white" href="{% url 'logout' %}">Logout</a>
+        {% else %}
+          <a class="btn btn-success btn-sm nav-link text-white" href="{% url 'login' %}">Login</a>
+        {% endif %}
+
+        <!-- theme toggle -->
+        <div class="theme-toggle ms-3" title="Toggle dark mode">
+          <span style="color:var(--muted);font-weight:600;font-size:13px;">Theme</span>
+          <button id="themeToggle" class="toggle-btn" aria-pressed="false"><span class="toggle-knob"></span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="container">
+  <div class="hero">
+    <h1 class="animated-heading" aria-live="polite"></h1>
+    <p><i>See reviews. Make better choices.</i></p>
+
+    <div class="hero-cta">
+      <button class="filter-btn active" data-filter="all" aria-pressed="true">All</button>
+      <button class="filter-btn" data-filter="boys">Boys PG</button>
+      <button class="filter-btn" data-filter="girls">Girls PG</button>
+      <button class="filter-btn" data-filter="unisex">Unisex PG</button>
+      <button class="filter-btn" data-filter="restaurants">Restaurants</button>
+    </div>
+  </div>
+
+  <!-- FILTER CHIPS (redundant/accessible) -->
+  <div class="filter-bar mt-3" role="toolbar" aria-label="Filter PG and Restaurants">
+    <!-- same chips for keyboard users -->
+    <button class="filter-btn active" data-filter="all" aria-pressed="true">All</button>
+    <button class="filter-btn" data-filter="boys">Boys PG</button>
+    <button class="filter-btn" data-filter="girls">Girls PG</button>
+    <button class="filter-btn" data-filter="unisex">Unisex PG</button>
+    <button class="filter-btn" data-filter="restaurants">Restaurants</button>
+  </div>
+
+  <!-- PG SECTION -->
+  <h3 class="section-title">🏠 Top Rated PGs</h3>
+
+  <!-- Desktop grid -->
+  <div class="card-grid reveal" id="pg-grid" aria-live="polite">
+    {% for pg in pgs %}
+      <div class="card" data-type="{{ pg.pg_type }}" data-kind="pg" data-id="{{ pg.id }}">
+        <div class="img-wrap">
+          <img data-src="{% if pg.image %}{{ pg.image.url }}{% else %}/static/no-image.jpg{% endif %}" alt="{{ pg.name }}" class="lazy-img">
+          <div class="img-skeleton"></div>
+        </div>
+        <div class="card-body">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <h4 class="card-title">{{ pg.name }}</h4>
+            <div class="rating">⭐ {{ pg.rating }}</div>
+          </div>
+          <div class="card-meta">
+            <span>📍 {{ pg.location }}</span>
+            <span style="margin-left:auto;font-weight:600;color:var(--muted);text-transform:capitalize;">{{ pg.pg_type }}</span>
+          </div>
+          <a href="{% url 'pg_detail' pg.id %}?from=home" class="mt-2" style="text-decoration:none;color:var(--accent2);font-weight:600;">View details →</a>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  <!-- small-screen swipe row -->
+  <div class="swipe-row d-md-none mt-3" id="pg-swipe">
+    {% for pg in pgs %}
+      <div class="swipe-card card" data-type="{{ pg.pg_type }}" data-kind="pg" data-id="{{ pg.id }}">
+        <div class="img-wrap">
+          <img data-src="{% if pg.image %}{{ pg.image.url }}{% else %}/static/no-image.jpg{% endif %}" alt="{{ pg.name }}" class="lazy-img">
+          <div class="img-skeleton"></div>
+        </div>
+        <div class="card-body">
+          <h5 class="card-title">{{ pg.name }}</h5>
+          <div class="card-meta"><span>📍 {{ pg.location }}</span> <span style="margin-left:auto;font-weight:600;color:var(--muted);text-transform:capitalize;">{{ pg.pg_type }}</span></div>
+          <a href="{% url 'pg_detail' pg.id %}?from=home" class="mt-2" style="text-decoration:none;color:var(--accent2);font-weight:600;">View →</a>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  {% if pgs|length > 3 %}
+    <button class="view-more-btn" onclick="showMore('pg')">View More PGs</button>
+  {% endif %}
+
+  <!-- RESTAURANT SECTION -->
+  <h3 class="section-title mt-4">🍽️ Top Rated Restaurants</h3>
+
+  <div class="card-grid reveal" id="restaurant-grid">
+    {% for r in restaurants %}
+      <div class="card" data-type="restaurants" data-kind="restaurant" data-id="{{ r.id }}">
+        <div class="img-wrap">
+          <img data-src="{% if r.image %}{{ r.image.url }}{% else %}/static/no-image.jpg{% endif %}" alt="{{ r.name }}" class="lazy-img">
+          <div class="img-skeleton"></div>
+        </div>
+        <div class="card-body">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <h4 class="card-title">{{ r.name }}</h4>
+            <div class="rating">⭐ {{ r.rating }}</div>
+          </div>
+          <div class="card-meta">
+            <span>📍 {{ r.location }}</span>
+            <span style="margin-left:auto;font-weight:600;color:var(--muted);">Restaurant</span>
+          </div>
+          <a href="{% url 'restaurant_detail' r.id %}" class="mt-2" style="text-decoration:none;color:var(--accent2);font-weight:600;">View details →</a>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  {% if restaurants|length > 3 %}
+    <button class="view-more-btn" onclick="showMore('restaurant')">View More Restaurants</button>
+  {% endif %}
+</div> <!-- container -->
+
+<!-- Back to top -->
+<button id="backToTop" title="Back to top" aria-label="Back to top" style="display:none;">↑</button>
+
+<!-- FOOTER -->
+<footer class="footer mt-5">
+  <div class="container text-center">
+    <p style="margin:0;">&copy; 2025 BatchBites. All rights reserved.</p>
+  </div>
+</footer>
+
+<!-- SCRIPTS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+/* =========================
+   UTILITIES + INIT
+   ========================= */
+(function(){
+  // --- LOADING OVERLAY ---
+  const overlay = document.getElementById('loadingOverlay');
+  function hideOverlay(){
+    overlay.classList.add('hidden');
+    setTimeout(()=>overlay.remove(),600);
+  }
+
+  // typed hero text
+  const phrases = [
+    "Discover your PGs around Thoraippakkam.",
+    "Discover top Restaurants nearby.",
+    "Find the best places to stay and eat!"
+  ];
+  const heading = document.querySelector(".animated-heading");
+  let pIndex=0, lIndex=0, typingSpeed=60, pause=1500;
+  function type(){ 
+    const phrase = phrases[pIndex];
+    if(lIndex < phrase.length){ heading.textContent += phrase.charAt(lIndex++); setTimeout(type, typingSpeed); }
+    else setTimeout(erase, pause);
+  }
+  function erase(){
+    if(lIndex>0){ heading.textContent = heading.textContent.slice(0,-1); lIndex--; setTimeout(erase,50); }
+    else { pIndex=(pIndex+1)%phrases.length; setTimeout(type,200); }
+  }
+  type();
+
+  // THEME: auto-detect + persist
+  const root = document.documentElement;
+  const themeToggle = document.getElementById('themeToggle');
+  function setTheme(t){
+    if(t==='dark'){ root.setAttribute('data-theme','dark'); themeToggle.setAttribute('aria-pressed','true'); }
+    else { root.removeAttribute('data-theme'); themeToggle.setAttribute('aria-pressed','false'); }
+    localStorage.setItem('bb-theme', t);
+  }
+  // detect system preference, then local
+  const saved = localStorage.getItem('bb-theme');
+  if(saved){
+    setTheme(saved);
+  } else {
+    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    setTheme(prefersDark ? 'dark' : 'light');
+  }
+  themeToggle.addEventListener('click', ()=> {
+    const now = root.hasAttribute('data-theme')? 'light':'dark';
+    setTheme(now);
+  });
+
+  // NAV SEARCH (client-side)
+  const globalSearch = document.getElementById('globalSearch');
+  const clearSearch = document.getElementById('clearSearch');
+  function performSearch(q){
+    q = (q || '').trim().toLowerCase();
+    const cards = document.querySelectorAll('[data-kind]');
+    cards.forEach(c=>{
+      const title = (c.querySelector('.card-title')?.textContent || '').toLowerCase();
+      const meta = (c.querySelector('.card-meta')?.textContent || '').toLowerCase();
+      const show = !q || title.includes(q) || meta.includes(q);
+      c.style.display = show ? '' : 'none';
+    });
+  }
+  globalSearch.addEventListener('input', (e)=>{
+    const v = e.target.value;
+    performSearch(v);
+    clearSearch.style.display = v? 'inline-block':'none';
+  });
+  clearSearch.addEventListener('click', ()=>{ globalSearch.value=''; clearSearch.style.display='none'; performSearch(''); });
+
+  // LAZY IMAGES + SKELETON
+  function loadImage(img){
+    if(img.dataset.loaded) return;
+    const src = img.dataset.src || img.getAttribute('src');
+    if(!src) return;
+    const temp = new Image();
+    temp.src = src;
+    temp.onload = function(){
+      img.src = src;
+      img.classList.add('img-loaded');
+      img.dataset.loaded = "1";
+      const skeleton = img.nextElementSibling;
+      if(skeleton && skeleton.classList.contains('img-skeleton')){
+        skeleton.style.transition='opacity .35s, transform .35s';
+        skeleton.style.opacity='0';
+        skeleton.style.transform='translateY(-6px)';
+        setTimeout(()=>skeleton.remove(),380);
+      }
+    };
+    temp.onerror = function(){ /* fallback displayed */ };
+  }
+  const lazyObserver = new IntersectionObserver((entries)=>{
+    entries.forEach(entry=>{
+      if(entry.isIntersecting){
+        const img = entry.target.querySelector('.lazy-img') || entry.target;
+        if(img) loadImage(img);
+        lazyObserver.unobserve(entry.target);
+      }
+    });
+  },{rootMargin:'200px 0px'});
+  document.querySelectorAll('#pg-grid .card, #restaurant-grid .card, #pg-swipe .card').forEach(card=> lazyObserver.observe(card));
+
+  // reveal on scroll
+  const revealObserver = new IntersectionObserver((entries)=>{
+    entries.forEach(en=>{
+      if(en.isIntersecting){ en.target.classList.add('visible'); revealObserver.unobserve(en.target); }
+    });
+  },{threshold:0.12});
+  document.querySelectorAll('.reveal').forEach(el=> revealObserver.observe(el));
+  document.querySelectorAll('.card').forEach(c=> revealObserver.observe(c));
+
+  // FILTERS (chips)
+  const filterButtons = document.querySelectorAll('.filter-btn');
+  function applyFilter(filter){
+    filterButtons.forEach(b=>{ b.classList.toggle('active', b.dataset.filter===filter); b.setAttribute('aria-pressed', b.dataset.filter===filter); });
+    const allCards = document.querySelectorAll('[data-kind]');
+    allCards.forEach(card=>{
+      const kind = card.getAttribute('data-kind');
+      const type = card.getAttribute('data-type');
+      let show = false;
+      if(filter==='all') show = true;
+      else if(filter==='restaurants') show = (kind==='restaurant');
+      else show = (kind==='pg' && type===filter);
+      card.style.display = show ? '' : 'none';
+    });
+  }
+  filterButtons.forEach(btn=> btn.addEventListener('click', ()=> applyFilter(btn.dataset.filter)));
+  applyFilter('all');
+
+  // VIEW MORE
+  window.showMore = function(section){
+    if(section==='pg'){
+      document.querySelectorAll('#pg-grid .hidden-card, #pg-swipe .hidden-card').forEach(el=>el.style.display='');
+    } else if(section==='restaurant'){
+      document.querySelectorAll('#restaurant-grid .hidden-card').forEach(el=>el.style.display='');
+    }
+    document.querySelectorAll('.card').forEach(card=> lazyObserver.observe(card));
+  };
+
+  // BACK TO TOP
+  const backBtn = document.getElementById('backToTop');
+  function updateBackVisibility(){
+    if(window.scrollY > 400) backBtn.style.display = 'flex'; else backBtn.style.display = 'none';
+  }
+  backBtn.addEventListener('click', ()=> window.scrollTo({ top:0, behavior:'smooth' }));
+  window.addEventListener('scroll', updateBackVisibility);
+
+  // accessible swipe row keyboard controls
+  document.querySelectorAll('.swipe-row').forEach(row=>{
+    row.addEventListener('keydown', e=>{
+      if(e.key==='ArrowLeft') row.scrollBy({ left:-260, behavior:'smooth' });
+      if(e.key==='ArrowRight') row.scrollBy({ left:260, behavior:'smooth' });
+    });
+    row.setAttribute('tabindex','0');
+  });
+
+  // preload few images and then hide loader
+  window.addEventListener('load', ()=>{
+    document.querySelectorAll('.lazy-img').forEach((img,i)=>{ if(i<6) loadImage(img); });
+    // fade loader after a small delay so first paint shows content
+    setTimeout(hideOverlay, 450);
+    updateBackVisibility();
+  });
+
+})(); // IIFE
+</script>
+</body>
+</html>

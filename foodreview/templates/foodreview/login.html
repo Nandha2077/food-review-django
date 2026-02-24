@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login | FoodReview</title>
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(135deg, #3a8dff, #6bc1ff, #b9e6ff);
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0;
+      overflow: hidden;
+      flex-direction: column; /* allow messages above */
+    }
+
+    .login-container {
+      background: rgba(255, 255, 255, 0.3);
+      backdrop-filter: blur(10px);
+      width: 360px;
+      max-width: 90%;
+      padding: 30px 28px;
+      border-radius: 20px;
+      box-shadow: 0 10px 35px rgba(0, 0, 0, 0.25);
+      animation: fadeIn 0.8s ease forwards;
+      opacity: 0;
+      transform: translateY(20px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    @keyframes fadeIn {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    h2 {
+      margin-bottom: 18px;
+      color: #ffffff;
+      font-weight: 700;
+      text-align: center;
+      letter-spacing: 0.5px;
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      align-items: center;
+      width: 100%;
+    }
+
+    label {
+      font-weight: 500;
+      font-size: 14px;
+      color: #ffffff;
+      margin-bottom: 4px;
+      width: 80%;
+    }
+
+    input {
+      width: 80%;
+      padding: 9px 10px;
+      border: 1px solid #ffffff88;
+      border-radius: 8px;
+      font-size: 14px;
+      background: rgba(255, 255, 255, 0.55);
+      transition: all 0.3s ease;
+    }
+
+    input:focus {
+      background: rgba(255, 255, 255, 0.85);
+      border-color: #3a8dff;
+      box-shadow: 0 0 8px rgba(58, 141, 255, 0.5);
+      outline: none;
+    }
+
+    button {
+      width: 80%;
+      padding: 10px;
+      background: #3a8dff;
+      border: none;
+      border-radius: 10px;
+      color: white;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.3s ease;
+      margin-top: 6px;
+    }
+
+    button:hover {
+      background: #1b6fe0;
+      transform: translateY(-2px);
+    }
+
+    .register-link {
+      margin-top: 14px;
+      text-align: center;
+      font-size: 14px;
+      color: #f7f7f7;
+    }
+
+    .register-link a {
+      color: #ffffff;
+      font-weight: 600;
+      text-decoration: underline;
+    }
+
+    /* Messages styling above container */
+    .messages {
+      width: 360px;
+      max-width: 90%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .messages .message {
+      padding: 10px;
+      border-radius: 6px;
+      margin-bottom: 6px;
+      font-size: 14px;
+      text-align: center;
+      font-weight: 500;
+      opacity: 1;
+      transition: opacity 1s ease;
+    }
+
+    .messages .error {
+      background: #ff4d4f;
+      color: #fff;
+    }
+
+    .fade-out {
+      opacity: 0 !important;
+    }
+  </style>
+</head>
+<body>
+  <!-- Only invalid/error messages above the login container -->
+  {% if messages %}
+  <div class="messages" id="messages-container">
+    {% for message in messages %}
+      {% if 'error' in message.tags %}
+        <div class="message error">
+          {{ message }}
+        </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="login-container">
+    <h2>Welcome Back 👋</h2>
+    <form method="POST">
+      {% csrf_token %}
+      <label for="username">Username</label>
+      <input type="text" name="username" id="username" placeholder="Enter your Username" required>
+      <label for="password">Password</label>
+      <input type="password" name="password" id="password" placeholder="Enter your Password" required>
+      <button type="submit">Login</button>
+    </form>
+    <p class="register-link">
+      Don’t have an account? <a href="{% url 'register' %}">Register</a>
+    </p>
+  </div>
+
+  <script>
+    // Fade out messages after 3 seconds
+    window.addEventListener('DOMContentLoaded', () => {
+      const messages = document.getElementById('messages-container');
+      if (messages) {
+        setTimeout(() => {
+          messages.classList.add('fade-out');
+        }, 3000); // 3 seconds
+      }
+    });
+  </script>
+</body>
+</html>

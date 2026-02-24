@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register | FoodReview</title>
+
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(135deg, #3a8dff, #6bc1ff, #b9e6ff);
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0;
+      overflow: hidden;
+    }
+
+    .register-container {
+      background: rgba(255, 255, 255, 0.3);
+      backdrop-filter: blur(10px);
+      width: 360px;
+      max-width: 90%;
+      padding: 30px 28px;
+      border-radius: 20px;
+      box-shadow: 0 10px 35px rgba(0, 0, 0, 0.25);
+      animation: fadeIn 0.8s ease forwards;
+      opacity: 0;
+      transform: translateY(20px);
+    }
+
+    @keyframes fadeIn {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    h2 {
+      margin-bottom: 18px;
+      color: #ffffff;
+      font-weight: 700;
+      text-align: center;
+      letter-spacing: 0.5px;
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    label {
+      font-weight: 500;
+      font-size: 14px;
+      color: #ffffff;
+      margin-bottom: 3px;
+    }
+
+    /* SAME INPUT STYLE AS LOGIN PAGE */
+    input {
+      width: 95%;
+      padding: 9px 11px;     /* smaller height */
+      border: 1px solid #ffffff88;
+      border-radius: 8px;
+      font-size: 14px;
+      background: rgba(255, 255, 255, 0.55);
+      transition: all 0.3s ease;
+    }
+
+    input:focus {
+      background: rgba(255, 255, 255, 0.85);
+      border-color: #3a8dff;
+      box-shadow: 0 0 8px rgba(58, 141, 255, 0.5);
+      outline: none;
+    }
+
+    button {
+      padding: 10px;
+      background: #3a8dff;
+      border: none;
+      border-radius: 10px;
+      color: white;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.3s ease;
+      margin-top: 8px;
+    }
+
+    button:hover {
+      background: #1b6fe0;
+      transform: translateY(-2px);
+    }
+
+    .login-link {
+      margin-top: 14px;
+      text-align: center;
+      font-size: 14px;
+      color: #f7f7f7;
+    }
+
+    .login-link a {
+      color: white;
+      text-decoration: underline;
+      font-weight: 600;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="register-container">
+    <h2>Create Account ✨</h2>
+
+    <form method="POST">
+      {% csrf_token %}
+
+      {% for field in form %}
+        {% if field.name != 'email' %}
+          <div>
+            <label>{{ field.label }}</label>
+            {{ field }}
+          </div>
+        {% endif %}
+      {% endfor %}
+
+      <button type="submit">Register</button>
+    </form>
+
+    <p class="login-link">
+      Already have an account?
+      <a href="{% url 'login' %}">Login</a>
+    </p>
+  </div>
+
+</body>
+</html>
